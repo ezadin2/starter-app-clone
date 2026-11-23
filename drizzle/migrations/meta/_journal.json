@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792742524200,
+      "tag": "0000_renta_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792755806862,
+      "tag": "0001_noop_apply_pending",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792762241844,
+      "tag": "0002_apply_pending",
+      "breakpoints": true
+    }
+  ]
+}
