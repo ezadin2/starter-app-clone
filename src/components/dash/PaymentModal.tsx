@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { CreditCard, ShieldCheck, X, Building, Smartphone, ExternalLink, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
@@ -63,6 +63,40 @@ export function PaymentModal({ booking, onClose, onSuccess }: PaymentModalProps)
       setVerifyingChapa(false);
     }
   };
+
+  useEffect(() => {
+    if (!chapaData?.txRef) return;
+    let active = true;
+
+    const checkVerification = async () => {
+      try {
+        await api.verifyChapaPayment(chapaData.txRef);
+        if (!active) return;
+        toast.success("Payment verified with provider!", {
+          description: "Your payment reference was recorded and queued for administration approval.",
+        });
+        onSuccess();
+        onClose();
+      } catch {
+        // Still pending on Chapa, wait for user completion
+      }
+    };
+
+    const interval = setInterval(() => {
+      void checkVerification();
+    }, 3500);
+
+    const onFocus = () => {
+      void checkVerification();
+    };
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [chapaData?.txRef]);
 
   const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

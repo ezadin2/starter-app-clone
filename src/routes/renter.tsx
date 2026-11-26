@@ -33,9 +33,10 @@ export const Route = createFileRoute("/renter")({
     } else if (typeof s["tab"] === "string") {
       tab = s["tab"] as Tab;
     }
+    const rawRef = s["payment_ref"] ?? s["trx_ref"] ?? s["tx_ref"] ?? s["reference"];
     return {
-      tab,
-      payment_ref: typeof s["payment_ref"] === "string" ? s["payment_ref"] : undefined,
+      tab: tab || (rawRef ? "requests" : undefined),
+      payment_ref: typeof rawRef === "string" ? rawRef : undefined,
     };
   },
   head: () => ({
