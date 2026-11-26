@@ -178,7 +178,8 @@ export class ApiClient {
         try {
           errData = await response.json();
           if (typeof errData === "object" && errData !== null) {
-            const maybeMsg = (errData as { message?: string | string[] }).message;
+            const dataObj = errData as { message?: string | string[]; error?: string | string[] };
+            const maybeMsg = dataObj.message ?? dataObj.error;
             if (Array.isArray(maybeMsg)) {
               errorMessage = maybeMsg.join(", ");
             } else if (typeof maybeMsg === "string") {
@@ -453,7 +454,7 @@ export class ApiClient {
   }
 
   // --- Phase 04: Chapa, Handover & Payout Settlement ---
-  async initializeChapaPayment(bookingId: string, returnUrl?: string): Promise<{
+  async initializeChapaPayment(bookingId: string, returnUrl?: string, email?: string): Promise<{
     checkoutUrl: string;
     txRef: string;
     amount: string;
@@ -463,6 +464,7 @@ export class ApiClient {
     return this.post("/api/v1/payments/chapa/initialize", {
       bookingId,
       returnUrl,
+      email,
     });
   }
 

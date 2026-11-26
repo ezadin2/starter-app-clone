@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { CreditCard, ShieldCheck, X, Building, Smartphone, ExternalLink, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { btn, btnAccent } from "./parts";
 import { formatETB } from "@/lib/listings";
@@ -12,6 +13,7 @@ export interface PaymentModalProps {
 }
 
 export function PaymentModal({ booking, onClose, onSuccess }: PaymentModalProps) {
+  const { user } = useAuth();
   const [method, setMethod] = useState<string>("chapa");
   const [reference, setReference] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
@@ -27,7 +29,7 @@ export function PaymentModal({ booking, onClose, onSuccess }: PaymentModalProps)
   const handleChapaInitialize = async () => {
     setInitializingChapa(true);
     try {
-      const res = await api.initializeChapaPayment(booking.id);
+      const res = await api.initializeChapaPayment(booking.id, undefined, user?.email);
       setChapaData({
         checkoutUrl: res.checkoutUrl,
         txRef: res.txRef,
