@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LayoutGrid, List, SlidersHorizontal, X, Search, SearchX } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { ListingCard } from "@/components/site/ListingCard";
+import { ListingCardSkeletonGrid } from "@/components/site/ListingCardSkeleton";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -153,9 +154,7 @@ function RentalsPage() {
           )}
 
           {isPending ? (
-            <div className="mt-10 rounded-xl border border-dashed border-border bg-card p-12 text-center text-sm text-muted-foreground">
-              Loading rentals… this can take up to a minute when the server is waking up.
-            </div>
+            <ListingCardSkeletonGrid layout={layout} count={PAGE} />
           ) : isError ? (
             <div className="mt-10 rounded-xl border border-dashed border-border bg-card p-12 text-center">
               <h2 className="text-lg font-semibold">Couldn't load rentals</h2>
