@@ -19,7 +19,8 @@ export function ListingCard({ l, layout = "grid" }: { l: Listing; layout?: "grid
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <img src={img} onError={(e) => { const fb = fallbackImage(l.kind); if (e.currentTarget.src !== new URL(fb, window.location.href).href) e.currentTarget.src = fb; }} alt={l.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        <span className="absolute left-3 top-3 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{categoryLabel(l.category)}</span>
+        <VerificationBadge status={l.owner_verified ? "verified" : "not_verified"} className="absolute left-3 top-3 shadow-card" />
+        <span className="absolute left-3 top-11 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{categoryLabel(l.category)}</span>
         <Button
           variant="secondary"
           size="icon"
@@ -60,9 +61,8 @@ export function ListingCard({ l, layout = "grid" }: { l: Listing; layout?: "grid
             </>
           )}
         </div>
-        <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-border pt-3">
-          <VerificationBadge status={l.owner_verified ? "verified" : "not_verified"} />
-          <Button asChild variant="accent" className="h-11 px-3">
+        <div className="mt-auto border-t border-border pt-3">
+          <Button asChild variant="accent" className="h-11 w-full px-3">
             <Link to="/rentals/$id" params={{ id: l.id }} aria-label={`View details for ${l.title}`}>View details<ArrowRight /></Link>
           </Button>
         </div>
