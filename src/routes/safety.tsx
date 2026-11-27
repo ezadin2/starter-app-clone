@@ -26,7 +26,7 @@ function Page() {
           <h2 className="text-xl font-bold">What each badge means</h2>
           <ul className="mt-5 space-y-4">
             {([["verified", "Identity confirmed through an authorized Fayda check. Does not prove ownership."], ["pending", "The person has started verification; the result isn't back yet."], ["not_verified", "No identity check has been completed. Take extra care."], ["failed", "The identity check did not succeed. Be cautious."]] as const).map(([s, d]) => (
-              <li key={s} className="rounded-xl border border-border bg-card p-4"><VerificationBadge status={s} className="px-3 py-1 text-sm" /><p className="mt-2 text-sm text-muted-foreground">{d}</p></li>
+              <li key={s} className="rounded-xl border border-border bg-card p-4"><VerificationBadge status={s} /><p className="mt-2 text-sm text-muted-foreground">{d}</p></li>
             ))}
           </ul>
         </section>
