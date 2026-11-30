@@ -60,9 +60,23 @@ function toAgreementCheck(a: Raw, fallbackId: string): AgreementCheck | null {
   };
 }
 
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function lookupFromSupabase(id: string): Promise<Raw | null> {
-  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!UUID_RE.test(id)) return null;
+
+  const url =
+    process.env["SUPABASE_URL"] ??
+    process.env["VITE_SUPABASE_URL"] ??
+    import.meta.env["VITE_SUPABASE_URL"];
+
+  const key =
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+
   if (!url || !key) return null;
 
   const supabasePublic = createClient<Database>(url, key, {
@@ -70,53 +84,46 @@ async function lookupFromSupabase(id: string): Promise<Raw | null> {
     global: {
       fetch: (input, init) => {
         const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+
+        if (
+          key.startsWith("sb_") &&
+          h.get("Authorization") === `Bearer ${key}`
+        ) {
+          h.delete("Authorization");
+        }
+
         h.set("apikey", key);
+
         return fetch(input, { ...init, headers: h });
       },
     },
   });
 
-  const { data, error } = await supabasePublic
-    .from("agreements")
-    .select("id, status, terms, created_at, shared_at, accepted_at, listing_id")
-    .eq("id", id)
-    .maybeSingle();
+  const { data, error } = await (supabasePublic.rpc as any)(
+    "verify_agreement_public",
+    { p_id: id }
+  );
 
-  if (error || !data) return null;
-  return data as unknown as Raw;
+  if (error || !Array.isArray(data) || !data[0]) {
+    console.error("Supabase agreement verification failed:", error);
+    return null;
+  }
+
+  const row = data[0] as Raw;
+
+  return {
+    ...row,
+    city: row["listing_city"] ?? "",
+  };
 }
 
-/**
- * Public lookup for a QR scan. Reads the agreement from the FaydaRent API's public
- * lookup (with Supabase fallback) and returns only non-personal verification facts.
- */
 export const verifyAgreement = createServerFn({ method: "GET" })
-  .inputValidator((input) => z.object({ id: z.string().min(8).max(200) }).parse(input))
+  .inputValidator((input) =>
+    z.object({ id: z.string().min(8).max(200) }).parse(input)
+  )
   .handler(async ({ data }): Promise<AgreementCheck | null> => {
-    const base = (
-      process.env["VITE_API_URL"] ??
-      import.meta.env["VITE_API_URL"] ??
-      HOSTED_API_URL
-    ).replace(/\/$/, "");
-
-    try {
-      const res = await fetch(`${base}/api/v1/agreements/${encodeURIComponent(data.id)}`, {
-        headers: { Accept: "application/json" },
-      });
-      if (res.ok) {
-        const body = (await res.json()) as Raw;
-        const a = ((body["data"] as Raw | undefined) ?? body["agreement"] ?? body) as Raw;
-        const checked = toAgreementCheck(a, data.id);
-        if (checked) return checked;
-      } else if (res.status !== 404) {
-        console.error(`Agreement API lookup failed [${res.status}]`);
-      }
-    } catch (err) {
-      console.error("Agreement API lookup error:", err);
-    }
-
     const sbRow = await lookupFromSupabase(data.id);
+
     return sbRow ? toAgreementCheck(sbRow, data.id) : null;
   });
 
